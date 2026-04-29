@@ -29,7 +29,7 @@ export const sendOTP = async (req: Request, res: Response) => {
     return res.status(200).json({ 
       success: true, 
       message: 'OTP sent successfully', 
-      otp: process.env.NODE_ENV === 'development' ? otp : undefined 
+      data: { otp: process.env.NODE_ENV === 'development' ? otp : undefined }
     });
   } catch (error: any) {
     console.error('[AUTH] sendOTP Error:', error);
@@ -46,7 +46,9 @@ export const verifyOTP = async (req: Request, res: Response) => {
       return res.status(400).json({ success: false, message: 'OTP expired or not found' });
     }
 
-    if (stored.otp !== otp) {
+    console.log(`[AUTH] Verifying OTP for ${mobile}: Received=${otp}, Stored=${stored.otp}`);
+
+    if (stored.otp !== otp.toString()) {
       return res.status(400).json({ success: false, message: 'Invalid OTP' });
     }
 
@@ -80,7 +82,7 @@ export const verifyOTP = async (req: Request, res: Response) => {
     return res.status(200).json({ 
       success: true, 
       registered: true,
-      user: { 
+      data: { 
         id: user._id,
         name: user.name, 
         role: user.role, 
@@ -188,7 +190,7 @@ export const getMe = async (req: any, res: Response) => {
       return res.status(404).json({ success: false, message: 'User not found' });
     }
 
-    return res.status(200).json({ success: true, user });
+    return res.status(200).json({ success: true, data: user });
   } catch (error: any) {
     console.error('[AUTH] getMe Error:', error);
     return res.status(500).json({ success: false, message: 'Server error', error: error.message });
