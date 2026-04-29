@@ -36,6 +36,11 @@ app.use(cors({
 app.use(express.json());
 app.use(cookieParser());
 
+// Root Route
+app.get('/', (req, res) => {
+  res.json({ message: 'CureBharat MLM API is running', version: '1.0.0' });
+});
+
 // Route Handlers
 app.use('/api/auth', authRoutes);
 app.use('/api/users', userRoutes);
